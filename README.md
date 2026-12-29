@@ -44,7 +44,8 @@ shop-search-lab/
 ├── try_search.py         같은 질문을 키워드·벡터·SQL+벡터로 검색해 비교 (시연용)
 ├── answer.py             검색 결과로 답하기 (RAG, 터미널에서 실행)
 ├── app.py                챗봇 웹사이트 뼈대 (브라우저에서 실행)
-├── llm.py                LLM 부르기 (claude -p / codex exec)
+├── llm.py                LLM 부르기 (claude -p / 짓다 AI / codex exec)
+├── .env.example          짓다 AI 키를 넣는 파일의 견본
 ├── AGENTS.md             코딩 에이전트가 지켜야 할 규칙
 ├── CLAUDE.md             Claude Code가 AGENTS.md를 읽게 하는 한 줄
 └── requirements.txt
@@ -214,7 +215,20 @@ python eval/check_answer.py vector        # 연습 질문 9개 채점
 FAKE_LLM=1 python eval/check_answer.py vector   # LLM 없이 흐름만 확인 (돈·시간 안 듦)
 ```
 
-`vector` 자리에는 미션 3·4에서 만든 검색 파일 이름을 넣습니다. Codex를 쓰면 `LLM_CLI=codex`를 앞에 붙입니다. Windows PowerShell에서는 먼저 `$env:FAKE_LLM="1"`처럼 따로 설정하고, 진짜 LLM으로 돌아갈 때는 `Remove-Item Env:FAKE_LLM`을 실행합니다.
+`vector` 자리에는 미션 3·4에서 만든 검색 파일 이름을 넣습니다. Codex를 쓰면 `LLM_CLI=codex`를 앞에 붙입니다(짓다 키가 있어도 Codex를 씁니다). Windows PowerShell에서는 먼저 `$env:FAKE_LLM="1"`처럼 따로 설정하고, 진짜 LLM으로 돌아갈 때는 `Remove-Item Env:FAKE_LLM`을 실행합니다.
+
+### 짓다 AI로 답 받기 (Claude에 로그인하지 못할 때)
+
+1. `.env.example`을 복사해 이름을 `.env`로 바꿉니다.
+
+   ```bash
+   cp .env.example .env             # Windows PowerShell: copy .env.example .env
+   ```
+
+2. `.env`를 열어 `LLM_API_KEY=` 바로 뒤에 받은 키를 붙여 넣고 저장합니다.
+3. `python answer.py ...`를 그대로 실행합니다. 키가 있으면 짓다 AI가, 없으면 Claude가 답합니다.
+
+**키는 비밀번호와 같습니다.** 코드나 채팅에 적지 말고 `.env`에만 넣으세요. `.env`는 GitHub에 올라가지 않게 해 두었습니다.
 
 채점기는 질문마다 세 가지를 봅니다.
 
@@ -236,7 +250,7 @@ python -m streamlit run app.py
 
 ## 규칙
 
-1. **검색은 무료 오픈소스만** 씁니다. 유료 API(OpenAI 등)는 쓰지 않습니다. 미션 5의 답 만들기만 지급받은 **Claude 구독**(`claude -p`)으로 합니다.
+1. **검색은 무료 오픈소스만** 씁니다. 유료 API(OpenAI 등)는 쓰지 않습니다. 미션 5의 답 만들기만 지급받은 **Claude 구독**(`claude -p`)이나 **짓다 AI 키**로 합니다.
 2. `eval/queries.json`의 **정답을 코드에 넣지 않습니다.** 질문별로 답을 정해 두는 코드는 0점입니다.
 3. 최종 순위는 강사가 가진 **처음 보는 검색어**로 매깁니다. 연습 질문에만 맞춘 코드는 점수가 떨어집니다.
 4. 채점할 때마다 `eval/results.csv`에 기록이 남습니다. 무엇을 바꿨는지 짧게 메모해 두세요.

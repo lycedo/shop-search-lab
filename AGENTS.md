@@ -5,7 +5,7 @@
 ## 꼭 지킬 것
 
 - 유료 API를 쓰지 않는다. 임베딩은 `sentence-transformers`로 내려받는 무료 모델만 쓴다.
-- LLM은 `llm.py`의 `ask()`로만 부른다(`claude -p` 또는 `codex exec`). API 키를 코드에 넣지 않는다.
+- LLM은 `llm.py`의 `ask()`로만 부른다(`claude -p`, 짓다 AI, `codex exec`). API 키는 `.env`의 `LLM_API_KEY`에만 두고, 코드에 넣거나 화면에 출력하지 않는다.
 - 챗봇(`answer.py`)과 AI 조각 나누기(`chunk.py`)를 고칠 때는 먼저 `FAKE_LLM=1`로 흐름을 확인하고, 실제 LLM 호출은 학생이 원할 때만 한다.
 - AI가 자른 조각은 `data/chunks.json`에 저장하고, 이미 있으면 LLM을 다시 부르지 않는다.
 - `eval/queries.json`의 정답 상품 ID를 코드에 넣거나, 질문 문장별로 결과를 정해 두지 않는다.
