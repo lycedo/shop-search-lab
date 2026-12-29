@@ -1,17 +1,18 @@
-"""상품 검색 챗봇 웹사이트의 뼈대.
+"""상품 검색 챗봇 웹사이트. (과제 1)
 
 실행: python -m streamlit run app.py
 
-처음에는 무작위로 고른 상품만 보여 준다. 여러분이 할 일은 두 가지다.
-1. 왼쪽에서 내가 만든 검색 방식(미션 3, 미션 4)을 고른다.
-2. 아래 [미션 5] 자리에서 answer.py의 answer()를 불러 AI 답을 보여 준다.
+질문을 입력하면 왼쪽에서 고른 검색 방식으로 상품을 찾고,
+answer.py의 answer()가 그 상세 페이지를 근거로 쓴 답과 참고한 상품을 함께 보여 준다.
 """
 
 import csv
-import importlib
 from pathlib import Path
 
+import requests
 import streamlit as st
+
+from answer import answer, find
 
 ROOT = Path(__file__).resolve().parent
 
@@ -22,6 +23,7 @@ SEARCH_LABELS = {
     "vector": "뜻으로 찾기 (미션 3)",
     "my_best": "개선한 검색 (미션 4)",
 }
+DEFAULT_SEARCH = "my_best"
 
 with open(ROOT / "data" / "products.csv", encoding="utf-8") as f:
     PRODUCTS = {row["id"]: row for row in csv.DictReader(f)}
@@ -29,6 +31,9 @@ with open(ROOT / "data" / "products.csv", encoding="utf-8") as f:
 
 def show_products(product_ids: list[str]) -> None:
     """찾은 상품을 카드로 나란히 보여 준다."""
+    if not product_ids:
+        st.warning("찾은 상품이 없습니다. 다른 말로 검색해 보세요.")
+        return
     for column, pid in zip(st.columns(len(product_ids)), product_ids):
         product = PRODUCTS[pid]
         with column.container(border=True):
@@ -37,21 +42,38 @@ def show_products(product_ids: list[str]) -> None:
             st.write(f"{int(product['price']):,}원")
 
 
+@st.cache_data(show_spinner="상세 페이지를 읽고 답을 쓰는 중...")
+def get_answer(search_name: str, question: str) -> tuple[str, list[str]]:
+    """같은 질문은 LLM을 다시 부르지 않고 전에 받은 답을 쓴다."""
+    return answer(search_name, question)
+
+
+def show_answer(text: str) -> None:
+    """AI 답을 보여 준다. 7~8월의 ~가 취소선으로 바뀌지 않게 한다."""
+    st.success(text.replace("~", "\\~"))
+
+
 st.set_page_config(page_title="상품 검색 챗봇", page_icon="🛍️")
 st.title("🛍️ 상품 검색 챗봇")
 
 names = sorted(p.stem for p in (ROOT / "search").glob("*.py") if p.stem != "__init__")
-search_name = st.sidebar.selectbox("검색 방식", names, format_func=lambda n: SEARCH_LABELS.get(n, n))
+search_name = st.sidebar.selectbox(
+    "검색 방식",
+    names,
+    index=names.index(DEFAULT_SEARCH) if DEFAULT_SEARCH in names else 0,
+    format_func=lambda n: SEARCH_LABELS.get(n, n),
+)
 
 question = st.text_input("무엇을 찾으세요?", placeholder="예: 여름에 입기 시원한 바지")
 
-if question:
-    search = importlib.import_module(f"search.{search_name}").search
-    found = list(dict.fromkeys(search(question, k=12)))[:3]
-
+if question.strip():
     st.subheader("AI 답변")
-    # [미션 5] answer.py의 answer(search_name, question)를 불러 답을 보여 준다.
-    st.info("아직 AI를 연결하지 않았습니다. 미션 5에서 이 자리에 답이 나오게 만드세요.")
+    try:
+        text, found = get_answer(search_name, question.strip())
+        show_answer(text)
+    except (requests.RequestException, RuntimeError) as e:  # AI가 안 되어도 찾은 상품은 보여 준다
+        st.error(f"AI 답을 받지 못했습니다. 잠시 뒤 다시 시도해 주세요. ({type(e).__name__})")
+        found = find(search_name, question.strip())
 
     st.subheader("참고한 상품")
     show_products(found)

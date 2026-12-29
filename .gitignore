@@ -2,3 +2,5 @@
 __pycache__/
 data/*.npy
 eval/results.csv
+data/chunks_fake.json
+.env
