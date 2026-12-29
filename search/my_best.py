@@ -179,9 +179,10 @@ def pick_by_condition(conn, cond: Condition, words: list[str]) -> list[str]:
 
 def sort_by_price(ranked: list[str], cond: Condition, words: list[str], products: dict[str, dict]) -> list[str]:
     """'가장 싼/비싼 ○○'이면 ○○에 해당하는 상품을 가격 순서로 맨 앞에 놓는다."""
-    target = [pid for pid in ranked if words and words[-1].lower() in products[pid]["name"]]
-    if not target:  # 찾는 물건을 말하지 않았거나 카테고리로 걸렀으면 전체, 아니면 가장 관련 있는 3개
-        target = ranked if not words or words[-1] in CATEGORY_WORDS else ranked[:3]
+    if not words or words[-1] in CATEGORY_WORDS:  # 찾는 물건을 말하지 않았거나 카테고리로 걸렀으면 전체
+        target = ranked
+    else:  # 이름에 그 물건이 들어 있는 상품, 없으면 가장 관련 있는 3개
+        target = [pid for pid in ranked if words[-1].lower() in products[pid]["name"]] or ranked[:3]
     target = sorted(target, key=lambda pid: products[pid]["price"], reverse=cond.order == "비싼")
     return target + [pid for pid in ranked if pid not in target]
 
